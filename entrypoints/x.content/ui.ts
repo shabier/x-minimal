@@ -184,25 +184,27 @@ export function mountUi(d: Deps): Ui {
 
   let path = location.pathname;
 
-  function nav(): { label: string; path: string; count?: string; also?: RegExp }[] {
+  // key: X's own shortcut to the page (g, then a letter), shown in the rail.
+  function nav(): { label: string; path: string; key: string; count?: string; also?: RegExp }[] {
     const c = d.counts();
     const me = /^[A-Za-z0-9_]{1,15}$/.test(c.me) ? c.me : '';   // a handle as X allows them, or nothing
     return [
-      { label: 'home', path: '/home' },
-      { label: 'explore', path: '/explore' },
-      { label: 'notifications', path: '/notifications', count: c.notifications },
-      { label: 'chat', path: '/i/chat', count: c.chat },
+      { label: 'home', path: '/home', key: 'g h' },
+      { label: 'explore', path: '/explore', key: 'g e' },
+      { label: 'notifications', path: '/notifications', key: 'g n', count: c.notifications },
+      { label: 'chat', path: '/i/chat', key: 'g m', count: c.chat },
       // X folded bookmarks and likes into one "history" page; its tabs
       // live under several addresses, all of them this item.
       {
         label: 'bookmarks',
         path: '/i/bookmarks',
+        key: 'g b',
         also: new RegExp(`^/i/(bookmarks|history|saved)(/|$)|/bookmarks(/|$)${me ? `|^/${me}/likes/?$` : ''}`, 'i'),
       },
       ...(me
         ? [
-            ...(d.settings().railLists ? [{ label: 'lists', path: `/${me}/lists` }] : []),
-            { label: 'profile', path: `/${me}` },
+            ...(d.settings().railLists ? [{ label: 'lists', path: `/${me}/lists`, key: 'g i' }] : []),
+            { label: 'profile', path: `/${me}`, key: 'g p' },
           ]
         : []),
     ];
@@ -219,7 +221,7 @@ export function mountUi(d: Deps): Ui {
     items.innerHTML = all
       .map((n) => {
         const on = n.path === current;
-        return `<a href="${esc(n.path)}" data-go="${esc(n.path)}" class="${on ? 'on' : ''}">${n.label}${n.count ? `<span class="n">${esc(n.count)}</span>` : ''}</a>`;   // counts are read off X's page
+        return `<a href="${esc(n.path)}" data-go="${esc(n.path)}" class="${on ? 'on' : ''}">${n.label}<span class="end">${n.count ? `<span class="n">${esc(n.count)}</span>` : ''}<kbd>${n.key}</kbd></span></a>`;   // counts are read off X's page
       })
       .join('');
   }
@@ -600,7 +602,9 @@ kbd { font: inherit; color: var(--rx-ink-3); }
 /* The dot: bottom on the baseline, lifted so its middle is 0.31em up (where every x–minimal dot sits;
  * see the liked dot in classic.css). It takes no room: the margins put it 14px left of the word. */
 .rail a.on { justify-content: flex-start; }
-.rail a.on .n { margin-inline-start: auto; }
+.rail a.on .end { margin-inline-start: auto; }
+/* A count sits just before the page's shortcut, which keeps the edge. */
+.rail .end { display: flex; gap: 8px; align-items: baseline; }
 .rail a.on::before { content: ''; flex: none; align-self: baseline; margin-inline: -14px 10px; transform: translateY(calc(2px - 0.31em)); width: 4px; height: 4px; border-radius: 50%; background: var(--rx-ink); }
 .rail .n { color: var(--rx-ink); font-variant-numeric: tabular-nums; }
 .rail .mark { justify-content: flex-start; gap: 10px; align-items: center; margin-bottom: 30px; color: var(--rx-ink); height: 29px; }

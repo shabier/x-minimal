@@ -45,6 +45,7 @@ Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and
 | `⌘K` / `Ctrl+K` | The palette: go anywhere, find people by name (start with `@` for people only), search, write a post, or change any setting below |
 | `/` | The palette, when you aren't typing in a field |
 | `n` | Write a post (X's own key) |
+| `g`, then `h` `e` `n` `m` `b` `p` | Go to home, explore, notifications, chat, bookmarks or your profile (X's own keys; the rail shows each one) |
 | `j` / `k` | Next or previous post (X's own keys). The post glides to the middle of the window and the rest of the page dims. Only the selected post's video plays. All of this ends when you scroll another way, and each part can be turned off under keys in settings |
 | `←` / `→` | Step through a post's photos and videos, when there are more than fit. The strip scrolls to each one and the others dim; `←` from the first goes back to the post |
 | `⌥⇧R` / `Alt+Shift+R`, or the toolbar icon | Turn X–Minimal on or off |
