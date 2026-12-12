@@ -10,6 +10,25 @@ Made by Cody Collier ([@codycollier](https://x.com/codycollier) on X) at [a90.co
 
 X–Minimal is a personal project, built around how I use X. If it doesn't fit the way you use X, fork it and make it yours.
 
+### This fork
+
+Forked from [os6/x-minimal](https://github.com/os6/x-minimal) by [shabier](https://github.com/shabier), changed since December 12, 2026.
+
+Added:
+
+- `j` / `k` glide the post to the middle of the window
+- the rest of the page dims while you move by `j` and `k`
+- only the selected post's video plays
+- `←` / `→` step through a post's photos and videos
+- the rail shows X's go-to keys (`g h`, `g e`, …)
+
+Changed:
+
+- "tune" is now "settings"
+- builds go to `output/`, not `.output`
+
+Each key feature has its own switch under [keys](#keys-1) in settings.
+
 ![X–Minimal: X, minus the noise](docs/readme/1-hero.png)
 
 | | |
