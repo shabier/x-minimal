@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, process.env.EXT_DIR ?? '.output-e2e/chrome-mv3'); // EXT_DIR=.output/chrome-mv3 tests the release build
+const ext = resolve(root, process.env.EXT_DIR ?? '.output-e2e/chrome-mv3'); // EXT_DIR=output/chrome-mv3 tests the release build
 const ctx = await chromium.launchPersistentContext('', {
   channel: 'chromium', headless: true, viewport: { width: 1440, height: 1000 }, colorScheme: 'light',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',

@@ -14,7 +14,7 @@ const receiver = process.env.X_MINIMAL_RECEIVER ?? 'http://localhost:3471';
 const receiverToken = dev ? devToken() : '';
 
 export default defineConfig({
-  outDir: e2e ? '.output-e2e' : '.output',
+  outDir: e2e ? '.output-e2e' : 'output',
   manifestVersion: 3,
   vite: () => ({
     define: { __E2E__: JSON.stringify(e2e), __DEV__: JSON.stringify(dev), __RECEIVER__: JSON.stringify(receiver), __RECEIVER_TOKEN__: JSON.stringify(receiverToken) },

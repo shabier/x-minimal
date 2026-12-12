@@ -23,10 +23,10 @@ X–Minimal isn't on the Chrome Web Store. Build it from source with [Bun](https
 
 ```sh
 bun install
-bun run build            # writes .output/chrome-mv3
+bun run build            # writes output/chrome-mv3
 ```
 
-Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and pick `.output/chrome-mv3`.
+Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and pick `output/chrome-mv3`.
 
 ## What it does
 
