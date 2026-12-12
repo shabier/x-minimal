@@ -607,6 +607,8 @@ kbd { font: inherit; color: var(--rx-ink-3); }
 .rail .end { display: flex; gap: 8px; align-items: baseline; }
 .rail a.on::before { content: ''; flex: none; align-self: baseline; margin-inline: -14px 10px; transform: translateY(calc(2px - 0.31em)); width: 4px; height: 4px; border-radius: 50%; background: var(--rx-ink); }
 .rail .n { color: var(--rx-ink); font-variant-numeric: tabular-nums; }
+/* A page's shortcut is keys, not words: mono, whatever the details font. */
+.rail kbd { font-family: var(--rx-mono); font-size: 0.9em; }
 .rail .mark { justify-content: flex-start; gap: 10px; align-items: center; margin-bottom: 30px; color: var(--rx-ink); height: 29px; }
 .rail .mark .x { width: 19px; height: 19px; fill: currentColor; flex: none; }
 .rail .mark .crumb { display: none; color: var(--rx-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
