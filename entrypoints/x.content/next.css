@@ -509,7 +509,7 @@ html[data-rx-badges='ink'] svg[aria-label='Verified account'].shrink-0 {
 html[data-rx-badges='ink'][data-theme='light'] svg[aria-label='Verified account'].shrink-0 {
   filter: grayscale(1) brightness(0.45);
 }
-/* Interface labels in lowercase (tune → letter case): buttons, counts, the facts line. */
+/* Interface labels in lowercase (settings → letter case): buttons, counts, the facts line. */
 main .x-button > span,
 main .text-subtext1.text-secondary,
 main div.flex.items-center.gap-1:has(> svg[data-icon]) {

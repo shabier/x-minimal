@@ -1,5 +1,5 @@
 name: Idea or setting request
-description: Something X–Minimal could do, or a setting you'd like in tune.
+description: Something X–Minimal could do, or a setting you'd like in settings.
 labels: [idea]
 body:
   - type: textarea

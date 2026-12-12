@@ -324,7 +324,7 @@ export default defineContentScript({
         document.body.style.setProperty('--rx-bg', bg);
         document.body.style.setProperty('--rx-surface', bg);
       }
-      // tune → ground (ink by default): the classic app draws its colors
+      // settings → ground (ink by default): the classic app draws its colors
       // itself, so the only way to a dark or light page is X's own display
       // setting. It lives in a cookie on this browser (night_mode); when the
       // page X drew is not the ground asked for, that cookie is set and the
@@ -1431,7 +1431,7 @@ export default defineContentScript({
         const t = el.textContent?.trim() ?? '';
         if ((t === 'Ad' || t === 'Promoted') && !el.closest(TEXT)) return true;
         // "Boosted": a post someone paid to push. Hidden like an ad by default
-        // (tune → boosted posts); shown, its label becomes one small gray word.
+        // (settings → boosted posts); shown, its label becomes one small gray word.
         if (t === 'Boosted' && !el.closest(TEXT)) {
           if (s.boosted === 'hide') return true;
           el.parentElement?.parentElement?.parentElement?.setAttribute('data-rx-boosted', '');

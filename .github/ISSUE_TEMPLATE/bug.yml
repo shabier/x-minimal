@@ -45,7 +45,7 @@ body:
     id: version
     attributes:
       label: X–Minimal version
-      description: Shown at the bottom of tune (click tune in the rail, or the small mark at the bottom of the ⌘K palette).
+      description: Shown at the bottom of settings (click settings in the rail, or the small mark at the bottom of the ⌘K palette).
       placeholder: "1.0.0"
   - type: input
     id: browser

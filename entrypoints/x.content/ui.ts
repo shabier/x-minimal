@@ -42,7 +42,7 @@ export type Ui = {
 };
 
 type Cmd = {
-  group: 'go' | 'do' | 'people' | 'tune' | 'debug';
+  group: 'go' | 'do' | 'people' | 'settings' | 'debug';
   /** People only: the face and @handle shown with the name. */
   person?: Person;
   label: string;
@@ -51,7 +51,7 @@ type Cmd = {
   key?: keyof Settings;
   options?: readonly string[];
   note?: string;
-  /** Tune only: the sub-heading it sits under, and on-screen names for options. */
+  /** Settings only: the sub-heading it sits under, and on-screen names for options. */
   section?: string;
   show?: Record<string, string>;
 };
@@ -117,13 +117,13 @@ export function mountUi(d: Deps): Ui {
       <div class="gap"></div>
       <a href="#" data-act="write">write <kbd>n</kbd></a>
       <a href="#" data-act="search">search <kbd>/</kbd></a>
-      <a href="#" data-act="tune">tune <kbd>${navigator.platform.includes('Mac') ? '⌘' : 'ctrl '}k</kbd></a>
+      <a href="#" data-act="tune">settings</a>
       <div class="aside" hidden></div>
     </nav>
     <div class="toast" hidden></div>
     <div class="scrim" hidden>
       <div class="pal" role="dialog" aria-label="x–minimal palette">
-        <label class="bar"><kbd>${navigator.platform.includes('Mac') ? '⌘' : 'ctrl '}k</kbd><input spellcheck="false" autocomplete="off" placeholder="go to, search, write, tune…"><span class="esc">esc</span></label>
+        <label class="bar"><kbd>${navigator.platform.includes('Mac') ? '⌘' : 'ctrl '}k</kbd><input spellcheck="false" autocomplete="off" placeholder="go to, search, write, settings…"><span class="esc">esc</span></label>
         <div class="secs" hidden></div>
         <div class="list" role="listbox"></div>
         <div class="keys" hidden></div>
@@ -284,19 +284,19 @@ export function mountUi(d: Deps): Ui {
       { group: 'debug', label: 'report a popup', note: 'the same for a menu or hover card: choose this, then open it', run: () => { toast('open the menu or hover card: the report is made as it appears'); void d.report('popup').then(toast, (e) => toast(`report failed: ${e}`)); } },
       { group: 'debug', label: 'copy a report', note: 'the same outline, only copied, to send another way', run: () => void d.capture('report').then(toast, (e) => toast(`report failed: ${e}`)) },
     ];
-    const tune: Cmd[] = TUNE.map((t) => ({ group: 'tune', label: t.label, key: t.key, options: t.options, note: t.note, section: t.section, show: t.show }));
+    const tune: Cmd[] = TUNE.map((t) => ({ group: 'settings', label: t.label, key: t.key, options: t.options, note: t.note, section: t.section, show: t.show }));
     if (!__DEV__) debug.splice(0, debug.length - 3); // a release keeps the three report tools: nothing personal is copied by them
     const all = [...go, ...act, ...tune, ...debug];
     const query = q.trim().toLowerCase();
-    // Opened from "tune" in the rail: the settings alone, until you type.
+    // Opened from "settings" in the rail: the settings alone, until you type.
     if (!query && tuneOnly) return [...tune, ...debug];
     if (!query) return s.enabled ? all : [...tune.filter((t) => t.key === 'enabled'), ...go, ...act, ...tune.filter((t) => t.key !== 'enabled'), ...debug];
     const hits = all.filter((c) => c.label.includes(query) || c.group.startsWith(query) || !!c.section?.startsWith(query) || !!c.note?.includes(query) || !!c.options?.some((o) => (c.show?.[o] ?? o) === query));
-    if (tuneOnly) return hits.filter((c) => c.group === 'tune' || c.group === 'debug');
+    if (tuneOnly) return hits.filter((c) => c.group === 'settings' || c.group === 'debug');
     // People sit after the places and actions that match and before the
     // settings; "@…" asks for people alone.
-    const folk: Cmd[] = (query === 'tune' ? [] : people).map((p) => ({ group: 'people', label: p.name, hint: p.note, person: p, run: () => d.go(`/${p.handle}`) }));
-    const find: Cmd[] = query !== 'tune' && who(q) ? [{ group: 'do', label: `search x for “${q.trim()}”`, hint: '↵', run: () => d.search(q.trim()) }] : [];
+    const folk: Cmd[] = (query === 'settings' ? [] : people).map((p) => ({ group: 'people', label: p.name, hint: p.note, person: p, run: () => d.go(`/${p.handle}`) }));
+    const find: Cmd[] = query !== 'settings' && who(q) ? [{ group: 'do', label: `search x for “${q.trim()}”`, hint: '↵', run: () => d.search(q.trim()) }] : [];
     if (query.startsWith('@')) return [...folk, ...find];
     // A command whose name begins with what you typed comes first, ahead of people: "report a problem" must
     // never land on someone called "Reporte…", nor "theme" on someone called "Theme…".
@@ -325,7 +325,7 @@ export function mountUi(d: Deps): Ui {
     drawList();
   }
 
-  // Tune's fixed lines: the section jumps above the list, the keys and
+  // Settings' fixed lines: the section jumps above the list, the keys and
   // "reset all" below it.
   let armed = false; // "reset all" asks once before it acts
   let litSec = '';
@@ -400,7 +400,7 @@ export function mountUi(d: Deps): Ui {
     let last = '';
     list.innerHTML = shown
       .map((c, i) => {
-        const title = c.section ? `tune · ${c.section}` : c.group;
+        const title = c.section ? `settings · ${c.section}` : c.group;
         const head = title !== last ? `<div class="g"${c.section ? ` data-sec="${c.section}"` : ''}>${title}</div>` : '';
         last = title;
         const chg = !!c.options && value(c) !== defVal(c);
@@ -412,19 +412,19 @@ export function mountUi(d: Deps): Ui {
         return `${head}<div class="it ${c.person ? 'pp ' : ''}${i === sel ? 'sel' : ''}" data-i="${i}" role="option">${face}${lab}${right}</div>`;
       })
       .join('');
-    // The foot, under everything. Tune carries the colophon (which build, who made it); the palette, opened
-    // many times a day, carries only the mark, which opens tune.
-    const about = tuneOnly || input.value.trim().toLowerCase() === 'tune';
+    // The foot, under everything. Settings carry the colophon (which build, who made it); the palette, opened
+    // many times a day, carries only the mark, which opens settings.
+    const about = tuneOnly || input.value.trim().toLowerCase() === 'settings';
     list.insertAdjacentHTML('beforeend', about
       ? `<div class="foot"><span>x–minimal ${VERSION}</span><a href="/codycollier" data-foot>made by @codycollier</a></div>`
-      : `<div class="foot"><button class="logo" data-tune aria-label="x–minimal: open tune" title="x–minimal">${MARK}</button></div>`);
+      : `<div class="foot"><button class="logo" data-tune aria-label="x–minimal: open settings" title="x–minimal">${MARK}</button></div>`);
     list.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
   }
 
   function open(q: string, focus?: 'tune') {
     scrim.hidden = false;
     input.value = q;
-    input.placeholder = focus === 'tune' ? 'type to find a setting…' : 'go to, search, write, tune…';
+    input.placeholder = focus === 'tune' ? 'type to find a setting…' : 'go to, search, write, settings…';
     tuneOnly = focus === 'tune';
     pal.classList.toggle('tune', tuneOnly);
     scrim.classList.remove('peek');
@@ -671,7 +671,7 @@ input::placeholder { color: var(--rx-ink-3); }
 .seg span.on { color: var(--rx-ink); background: color-mix(in srgb, var(--rx-ink) 12%, transparent); font-weight: 500; }
 .scrim { transition: background-color .2s ease-out, backdrop-filter .2s ease-out; }
 .scrim.peek { background: transparent; backdrop-filter: none; }
-/* Tune is taller (most settings without scrolling), and centered like the
+/* Settings are taller (most settings without scrolling), and centered like the
  * palette at every width. */
 .pal.tune { top: 7vh; }
 .pal.tune .list { max-height: calc(86vh - 56px - 38px - 41px); }

@@ -1076,7 +1076,7 @@ html[data-rx-on-actions] [role='tooltip'] {
 }
 
 
-/* ── Home tab bar hidden (tune → home tabs). Only the bar: the "posted" pill
+/* ── Home tab bar hidden (settings → home tabs). Only the bar: the "posted" pill
  * lives beside it in the same sticky header and keeps working. ── */
 html[data-rx-route='home'][data-rx-hometabs='hide'] [aria-label='Home timeline'] > [data-rx-header] > div:first-child {
   display: none !important;
@@ -2041,7 +2041,7 @@ html:not(#rx) [data-rx-follows] * {
 /* liked / kept dots: bottom on the text's baseline, then lifted so the dot's
  * middle is 0.31em up, halfway between the middle of the lowercase letters
  * and the middle of the capitals and digits. Every x–minimal dot sits there
- * (the rail and tune too). Centered on the line box, it sat below the
+ * (the rail and settings too). Centered on the line box, it sat below the
  * lowercase middle and looked dropped beside "liked 23". */
 :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='unlike'] > div:first-child::before,
 html[data-rx-keep] :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='removeBookmark'] > div:first-child::after {
@@ -3887,7 +3887,7 @@ html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-chil
   margin: 0 !important;
 }
 
-/* "Boosted", when shown (tune → boosted posts): one gray word on the text
+/* "Boosted", when shown (settings → boosted posts): one gray word on the text
  * edge, no rocket in the avatar column. */
 html:not(#rx) [data-rx-boosted] svg {
   display: none !important;
@@ -4009,7 +4009,7 @@ html:not(#rx) #layers [aria-modal='true'] h2[role='heading'] span {
   text-transform: var(--rx-case, lowercase);
 }
 
-/* "grok" at the end of a translation line (tune → grok button). */
+/* "grok" at the end of a translation line (settings → grok button). */
 html:not(#rx) article [data-rx-trline] [data-rx-askgrok] {
   background: none;
   border: 0;
@@ -6487,7 +6487,7 @@ html:not(#rx) [data-testid='birdwatch-pivot'] > .r-5kkj8d.r-1wtj0ep {
   margin-top: 6px !important;
 }
 
-/* ── Link cards as a slip (tune: link cards → card) ──
+/* ── Link cards as a slip (settings: link cards → card) ──
  * A link with no picture worth showing (a small card, or a large one whose
  * image only repeats the title) is one hairline box: the source in small
  * mono with ↗ at the far end, the title on one line, one line of

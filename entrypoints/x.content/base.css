@@ -146,7 +146,7 @@ html {
    * the column's edge. Text beside an avatar starts 44px further in. */
   --rx-gutter: 16px;
   /* The details layer (handles, times, counts, tabs, actions). Sans by
-   * default, one face like a printed page; mono is a tune option. */
+   * default, one face like a printed page; mono is a setting. */
   --rx-sys: var(--rx-sans);
   --rx-meta: 13px;
   --rx-rail: 13.5px;
@@ -251,7 +251,7 @@ html[data-rx] main a:is([href$='/following'], [href$='/followers'], [href$='/ver
 
 /* ── 5. Noise, removed ─────────────────────────────────────────────────────── */
 
-/* Grok on posts is a tune option (shown by default); the rail links, the
+/* Grok on posts is a setting (shown by default); the rail links, the
  * composer's Grok and the floating launcher always go. */
 html[data-rx-grok='hide'] button[aria-label*='Grok' i] {
   display: none !important;

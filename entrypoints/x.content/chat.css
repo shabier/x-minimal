@@ -427,7 +427,7 @@
   box-shadow: none;
 }
 
-/* ══ Chat, stacked (tune → chat threads) ══
+/* ══ Chat, stacked (settings → chat threads) ══
  * The shape of a post, and of most chat apps people know: the sender's face
  * in the gutter, name and time on the first line, then that person's
  * messages under it on the 60px text edge until someone else speaks. No
@@ -628,7 +628,7 @@
   color: var(--rx-ink-3) !important;
 }
 
-/* Verified checks follow tune → verified badges, as on the rest of X. */
+/* Verified checks follow settings → verified badges, as on the rest of X. */
 :host([data-rx-badges='ink']) svg[data-icon='icon-verified']:not(#rx) {
   fill: var(--rx-ink) !important;
   color: var(--rx-ink) !important;
