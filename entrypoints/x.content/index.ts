@@ -4,7 +4,7 @@ import nextCss from './next.css?inline';
 import chatCss from './chat.css?inline';
 import callsCss from './calls.css?inline';
 import { DEFAULTS, KEY, sanitize, type Settings } from '../../lib/settings';
-import { mountUi, type Person, type Ui } from './ui';
+import { editing, mountUi, type Person, type Ui } from './ui';
 import { capture, issueUrl } from './capture';
 import { measure, timed } from './perf';
 import { checkStyles } from './check';
@@ -29,6 +29,8 @@ export default defineContentScript({
     let s: Settings = readMirror();
     // Turning x–minimal on marks the page already open (see kick, below).
     let kick: () => void = () => {};
+    // A new page ends moving by j and k (see that section).
+    let endKeys: () => void = () => {};
     let wasOn = s.enabled;
     let ui: Ui | null = null;
     let app: App | null = null;
@@ -251,6 +253,9 @@ export default defineContentScript({
       html.dataset.rxSystem = s.system;
       html.dataset.rxHometabs = s.homeTabs;
       toggleAttr('data-rx-keep', s.keep);
+      toggleAttr('data-rx-keydim', s.keyDim);
+      ui?.reading(s.keyDim && html.hasAttribute('data-rx-reading'));
+      toggleAttr('data-rx-holdvideo', s.keyPause && html.hasAttribute('data-rx-reading'));
       html.dataset.rxCounts = s.counts;
       html.dataset.rxAvatars = s.avatars;
       html.dataset.rxBanner = s.banner;
@@ -585,6 +590,7 @@ export default defineContentScript({
       }
       underHref = '';
       href = location.href;
+      endKeys();
       if (next === 'home' && route !== 'home' && Date.now() - lastPop > 800) homeOpened = false;
       route = next;
       html.dataset.rxRoute = route;
@@ -2561,6 +2567,156 @@ export default defineContentScript({
       },
       true,
     );
+
+    // j and k: the post X moves to glides to the middle of the window (vim's
+    // zz) and is held there while it stays selected. X jumps it to the top
+    // itself; the tick below runs before that jump is painted, takes it back
+    // and moves the page on a spring instead: no bounce, about 200ms, and a
+    // press mid-glide keeps the speed it has. A post taller than the window
+    // keeps its top under the header. Wheel, touch, a pointer or a scrolling
+    // key lets go of it; with reduced motion, or more than a window away, it
+    // is placed at once. The selected post shows no focus ring: while it is
+    // held, the rest of the page steps back instead (base.css, the rail's
+    // own sheet), and no video plays on its own. Each of the three has its
+    // own switch under "keys" in settings.
+    {
+      const W = (2 * Math.PI) / (0.2 * 1.2); // a 0.2s spring, bounce 0: settled by 300ms
+      const SCROLL_KEYS = new Set([' ', 'PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp', '.']);
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      let armed = 0; // when j or k was pressed
+      let from = 0; // scrollY before X's jump
+      let post: HTMLElement | null = null;
+      let mark: Element | null = null; // its row, data-rx-selected
+      let at = ''; // the address it was selected on
+      let d = 0; // px from where the post belongs to where it is drawn
+      let v = 0; // px/s
+      let last = 0;
+      let raf = 0;
+      const gap = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        const head = document.querySelector<HTMLElement>('[data-rx-header]')?.offsetHeight ?? 0;
+        return r.top - Math.max(head + 12, (innerHeight - r.height) / 2);
+      };
+      // It keeps its place as it grows or shrinks (a translation, a card
+      // loading in), while it is still the one in the middle.
+      const watch = new ResizeObserver(() => {
+        if (post && !raf && s.keyCenter && Math.abs(gap(post)) < innerHeight / 4) glide(post, 0);
+      });
+      const reading = (on: boolean) => {
+        if (on === html.hasAttribute('data-rx-reading')) return;
+        toggleAttr('data-rx-reading', on);
+        toggleAttr('data-rx-holdvideo', on && s.keyPause);
+        ui?.reading(on && s.keyDim);
+      };
+      // While posts are read by key, only the selected post's video plays: X
+      // starts each one as it comes into view, so every j set another going.
+      // X's own play() for any other is refused in the page's world
+      // (stamp.content.ts); one that starts another way (the autoplay
+      // attribute) is paused here. Each new post pauses the one left behind
+      // and starts its own, since X asked to play it while it was still held
+      // and will not ask again. A click lets go of the post first, so a
+      // video started by hand plays.
+      const hush = () => {
+        if (!s.keyPause) return;
+        for (const m of document.querySelectorAll<HTMLVideoElement>('main video')) if (!m.paused && !mark?.contains(m)) m.pause();
+        const own = mark?.querySelector('video');
+        if (own?.paused) own.play().catch(() => {});
+      };
+      document.addEventListener(
+        'play',
+        (e) => {
+          if (post && s.keyPause && e.target instanceof HTMLVideoElement && e.target.closest('main') && !mark?.contains(e.target)) e.target.pause();
+        },
+        true,
+      );
+      const letGo = () => {
+        post = null;
+        reading(false);
+        watch.disconnect();
+        cancelAnimationFrame(raf);
+        raf = last = d = v = 0;
+      };
+      const tick = (now: number) => {
+        raf = 0;
+        if (!post?.isConnected || !s.enabled || location.href !== at) return letGo();
+        if (!s.keyCenter) return void (last = d = v = 0);
+        const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
+        last = now;
+        // The critically damped spring, solved for this frame.
+        const e = Math.exp(-W * dt);
+        const b = v + W * d;
+        v = (b - W * (d + b * dt)) * e;
+        d = (d + b * dt) * e;
+        if (Math.abs(d) < 0.5 && Math.abs(v) < 20) d = v = 0;
+        const off = gap(post) - d;
+        if (Math.abs(off) >= 0.5) window.scrollTo({ top: scrollY + off, behavior: 'instant' });
+        if (armed) from = scrollY;
+        if (d || v) raf = requestAnimationFrame(tick);
+        else last = 0;
+      };
+      // jumped: how far X scrolled since the key, so the glide starts from
+      // where the post was last painted.
+      const glide = (el: HTMLElement, jumped: number) => {
+        if (el !== post) {
+          watch.disconnect();
+          watch.observe(el);
+          post = el;
+          at = location.href;
+          mark?.removeAttribute('data-rx-selected');
+          mark = el.closest('[data-testid="cellInnerDiv"]') ?? el;
+          mark.setAttribute('data-rx-selected', '');
+          reading(true);
+          hush();
+        }
+        if (!s.keyCenter) return;
+        d = gap(el) + jumped;
+        if (still.matches || Math.abs(d) > innerHeight) d = v = 0;
+        raf ||= requestAnimationFrame(tick);
+      };
+      addEventListener(
+        'keydown',
+        (e) => {
+          if (!s.enabled || e.metaKey || e.ctrlKey || e.altKey || editing(e)) return;
+          if (e.key === 'j' || e.key === 'k') {
+            armed = performance.now();
+            from = scrollY;
+            requestAnimationFrame(settle);
+          } else if (post && SCROLL_KEYS.has(e.key)) letGo();
+        },
+        true,
+      );
+      for (const ev of ['wheel', 'touchstart', 'pointerdown'] as const) addEventListener(ev, () => post && letGo(), { passive: true, capture: true });
+      endKeys = () => post && letGo();
+      // The post X moved to: told by focusin, at once. X does not always send
+      // one (none came on three presses in a row on a signed-in feed, though
+      // focus moved), so where focus is is also read each frame after the key,
+      // before that frame is painted.
+      const picked = (t: Element | null) => (t?.closest?.('main') ? (t.closest<HTMLElement>('article') ?? t.querySelector<HTMLElement>('article')) : null);
+      const take = (el: HTMLElement) => {
+        armed = 0;
+        glide(el, scrollY - from);
+      };
+      const pending = () => !!armed && performance.now() - armed < 600 && (s.keyCenter || s.keyDim || s.keyPause);
+      const settle = () => {
+        if (!pending()) return;
+        const el = picked(document.activeElement);
+        if (!el || el === post) return void requestAnimationFrame(settle);
+        take(el);
+        // This frame is about to be painted: put the post back now, not a frame late.
+        if (raf) {
+          cancelAnimationFrame(raf);
+          tick(performance.now());
+        }
+      };
+      document.addEventListener(
+        'focusin',
+        (e) => {
+          const el = pending() ? picked(e.target as Element) : null;
+          if (el) take(el);
+        },
+        true,
+      );
+    }
 
     // A cut post opens where you read it: tapping its text (not a link in it)
     // clicks X's hidden "Show more" instead of opening the post's page.

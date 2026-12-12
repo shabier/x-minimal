@@ -470,6 +470,23 @@ html[data-rx-scroll='down']:not([data-rx-route='chat']) [data-rx-header] {
   pointer-events: none;
 }
 
+/* j and k ("dim the rest" in settings): no focus ring on the selected post.
+ * While it is held in the middle, the other posts and the header step back
+ * instead (the rail does the same in its own sheet). The header's rule stays
+ * weaker than the one above that hides it on the way down. */
+html[data-rx-keydim] main [data-rx-selected] article:is(:focus, :focus-visible),
+html[data-rx-keydim] main article[data-rx-selected]:is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+main [data-testid='cellInnerDiv'] {
+  transition: opacity var(--rx-fast) var(--rx-ease);
+}
+html[data-rx-keydim][data-rx-reading] main [data-testid='cellInnerDiv']:not([data-rx-selected]),
+html:where([data-rx-keydim][data-rx-reading]) [data-rx-header] {
+  opacity: 0.6;
+}
+
 /* Press: everything you can tap dips a little. */
 :is(.x-engagement-button, [data-slot='xds-button'], [role='group'] :is(button, a)[data-testid], [data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='tweetButtonInline'], [data-testid='tweetButton']) {
   transition: transform var(--rx-fast) var(--rx-ease), color var(--rx-fast) var(--rx-ease), background-color var(--rx-fast) var(--rx-ease), opacity var(--rx-fast) var(--rx-ease);

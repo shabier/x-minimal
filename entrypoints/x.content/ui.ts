@@ -39,6 +39,8 @@ export type Ui = {
   railRight: () => number;
   toast: (msg: string, action?: { label: string; run: () => void }) => void;
   scrolling: (on: boolean) => void;
+  /** A post is held in the middle by j and k: the rail steps back. */
+  reading: (on: boolean) => void;
 };
 
 type Cmd = {
@@ -56,8 +58,8 @@ type Cmd = {
   show?: Record<string, string>;
 };
 
-// Tune, in the order you would go through it: how the page looks, then posts,
-// replies, home, profiles, chat, and the master switch. `show` is what an
+// Settings, in the order you would go through it: how the page looks, then posts,
+// replies, home, profiles, chat, keys, and the master switch. `show` is what an
 // option is called on screen where the stored word alone would not say it.
 type Tune = { section: string; key: keyof Settings; label: string; options: readonly string[]; note: string; show?: Record<string, string> };
 const ONOFF = ['on', 'off'] as const;
@@ -95,6 +97,10 @@ const TUNE: Tune[] = [
   { section: 'profiles', key: 'highlights', label: 'highlights tab', options: ONOFF, note: 'a highlights tab at the end of a profile’s tabs' },
 
   { section: 'chat', key: 'chat', label: 'message layout', options: CHOICES.chat, note: 'stacked under each sender’s name, or bubbles on two sides' },
+
+  { section: 'keys', key: 'keyCenter', label: 'center the post', options: ONOFF, note: 'j and k glide the post to the middle of the window' },
+  { section: 'keys', key: 'keyDim', label: 'dim the rest', options: ONOFF, note: 'while you move by j and k; off shows x’s focus ring' },
+  { section: 'keys', key: 'keyPause', label: 'pause videos', options: ONOFF, note: 'only the selected post’s video plays while you move by j and k' },
 
   { section: 'general', key: 'enabled', label: 'x–minimal', options: ONOFF, note: 'off is stock x (also ⌥⇧r or the toolbar icon)' },
 ];
@@ -546,6 +552,9 @@ export function mountUi(d: Deps): Ui {
     scrolling(on) {
       host.toggleAttribute('data-scrolling', on);
     },
+    reading(on) {
+      host.toggleAttribute('data-reading', on);
+    },
     aside(n, isShown) {
       const parts = [n.grok && `${n.grok} @grok`, n.emoji && `${n.emoji} emoji-only`].filter(Boolean);
       asideEl.hidden = !parts.length;
@@ -554,7 +563,7 @@ export function mountUi(d: Deps): Ui {
   };
 }
 
-function editing(e: KeyboardEvent) {
+export function editing(e: KeyboardEvent) {
   const t = e.composedPath()[0] as HTMLElement | undefined;
   return !!t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
 }
@@ -599,6 +608,7 @@ kbd { font: inherit; color: var(--rx-ink-3); }
 .rail .gap { height: 20px; }
 :host([data-route='media']) .rail, :host([data-modal]) .rail { display: none; }
 .rail { transition: opacity var(--rx-slow) var(--rx-ease); }
+:host([data-reading]) .rail { opacity: 0.6; }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: var(--rx-glass, #111); backdrop-filter: var(--rx-glass-filter); -webkit-backdrop-filter: var(--rx-glass-filter); color: var(--rx-ink, #fff); border: 0; font: 400 13px/16px var(--rx-sys); box-shadow: var(--rx-shadow); animation: rise-t .22s var(--rx-ease); box-shadow: var(--rx-glass-edge), var(--rx-shadow); }
 .toast button { all: unset; cursor: pointer; color: var(--rx-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rx-line-2); }
 @keyframes rise-t { from { opacity: 0; transform: translate(-50%, 8px); } }

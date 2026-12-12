@@ -6,7 +6,8 @@
 // style pass late: every post was styled twice. Here the stamp is written in
 // the same call that writes data-testid or role. It reads nothing but the
 // list of names the content script leaves on <html>, and changes nothing else
-// (one exception, for inline event handlers, is explained where it is made).
+// (two exceptions, for inline event handlers and for videos while you move by
+// j and k, are explained where they are made).
 export default defineContentScript({
   matches: ['https://x.com/*', 'https://twitter.com/*', 'https://pro.x.com/*'],
   runAt: 'document_start',
@@ -60,6 +61,22 @@ export default defineContentScript({
       },
       true,
     );
+    // While you move by j and k ("pause videos" in settings), the content script
+    // puts data-rx-holdvideo on <html>, and X's own play() on a video in the
+    // feed is refused the way the browser refuses autoplay, unless the video
+    // is in the selected post (data-rx-selected): that one plays. Pausing a
+    // video after it started let a frame or more run. A click ends moving by
+    // key first, so any video it starts plays.
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      try {
+        const held = this instanceof HTMLVideoElement && document.documentElement.hasAttribute('data-rx-holdvideo') && !!this.closest('main') && !this.closest('[data-rx-selected]');
+        if (held) return Promise.reject(new DOMException('Held while you move by j and k (x–minimal)', 'NotAllowedError'));
+      } catch {
+        /* never in X's way */
+      }
+      return play.call(this);
+    };
     const remove = Element.prototype.removeAttribute;
     const get = Element.prototype.getAttribute;
     Element.prototype.setAttribute = function (this: Element, name: string, value: string) {

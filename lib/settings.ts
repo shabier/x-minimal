@@ -54,6 +54,12 @@ export type Settings = {
   asideEmoji: boolean;
   /** A line in Following where you left off last time. */
   marker: boolean;
+  /** j and k: the selected post glides to the middle of the window and is held there. */
+  keyCenter: boolean;
+  /** j and k: no focus ring; the rest of the page dims while a post is held. */
+  keyDim: boolean;
+  /** j and k: only the held post's video plays; the rest wait. */
+  keyPause: boolean;
 };
 
 export const DEFAULTS: Settings = {
@@ -84,6 +90,9 @@ export const DEFAULTS: Settings = {
   asideGrok: true,
   asideEmoji: true,
   marker: true,
+  keyCenter: true,
+  keyDim: true,
+  keyPause: true,
 };
 
 export const KEY = 'rx:settings';

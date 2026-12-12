@@ -45,6 +45,7 @@ Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and
 | `⌘K` / `Ctrl+K` | The palette: go anywhere, find people by name (start with `@` for people only), search, write a post, or change any setting below |
 | `/` | The palette, when you aren't typing in a field |
 | `n` | Write a post (X's own key) |
+| `j` / `k` | Next or previous post (X's own keys). The post glides to the middle of the window and the rest of the page dims. Only the selected post's video plays. All of this ends when you scroll another way, and each part can be turned off under keys in settings |
 | `⌥⇧R` / `Alt+Shift+R`, or the toolbar icon | Turn X–Minimal on or off |
 
 ## Settings
@@ -105,6 +106,14 @@ All of these are under `settings` in the rail, or type a few letters of a settin
 | Setting | Options | What it does |
 |---|---|---|
 | message layout | stacked · bubbles | X Chat messages stacked on one edge under the sender's avatar, name and time (shown once per run), or as bubbles on two sides. |
+
+### Keys
+
+| Setting | Options | What it does |
+|---|---|---|
+| center the post | on · off | `j` and `k` glide the post to the middle of the window and hold it there. |
+| dim the rest | on · off | While you move by `j` and `k`, the other posts, the header and the rail dim. Off shows X's focus ring. |
+| pause videos | on · off | While you move by `j` and `k`, only the selected post's video plays. The rest wait, and a click still plays one. |
 
 ### Always on
 
