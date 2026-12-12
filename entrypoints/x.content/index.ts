@@ -254,6 +254,7 @@ export default defineContentScript({
       html.dataset.rxHometabs = s.homeTabs;
       toggleAttr('data-rx-keep', s.keep);
       toggleAttr('data-rx-keydim', s.keyDim);
+      toggleAttr('data-rx-download', s.download);
       ui?.reading(s.keyDim && html.hasAttribute('data-rx-reading'));
       toggleAttr('data-rx-holdvideo', s.keyPause && html.hasAttribute('data-rx-reading'));
       html.dataset.rxCounts = s.counts;
@@ -1044,7 +1045,7 @@ export default defineContentScript({
         art.dataset.rxPid = pid;
         for (const a of ['data-rx-op', 'data-rx-pinned', 'data-rx-focal', 'data-rx-meta-done', 'data-rx-translated', 'data-rx-hastr']) art.removeAttribute(a);
         art.closest('[data-rx-focalcell]')?.removeAttribute('data-rx-focalcell');
-        for (const box of art.querySelectorAll('[data-rx-trbox], [data-rx-codecopy]')) box.remove();
+        for (const box of art.querySelectorAll('[data-rx-trbox], [data-rx-codecopy], [data-rx-dlwrap]')) box.remove();
         for (const t of art.querySelectorAll('[data-rx-coded]')) t.removeAttribute('data-rx-coded');
         for (const l of art.querySelectorAll<HTMLElement>('[data-rx-stocklist]')) {
           l.style.marginInlineStart = '';
@@ -1871,6 +1872,7 @@ export default defineContentScript({
         if (!art.dataset.rxPid || art.dataset.rxTrFor === art.dataset.rxPid || !art.closest('main')) continue;
         if (offerTranslate(art)) art.dataset.rxTrFor = art.dataset.rxPid;
       }
+      for (const art of only ?? document.querySelectorAll<HTMLElement>('main article[data-rx-pid]')) if (art.closest('main')) offerDownload(art);
       if (route === 'home' && !document.querySelector('[data-rx-hide="composer"]')) {
         const bar = document.querySelector('[aria-label="Home timeline"] [data-testid="toolBar"]');
         let el = bar;
@@ -2369,6 +2371,110 @@ export default defineContentScript({
       b.textContent = 'translate';
       right.before(b);
       return true;
+    }
+
+    // ── Download: a post's own photos, videos and GIFs ──
+    // "download" after share, on posts with media of their own (not only a
+    // quoted post's). It is a copy of X's share button, so the row's rules
+    // draw it as one of the verbs: same box, line and hover (a plain button
+    // sat 7px high). A click downloads at once; the key is d twice within
+    // half a second, so a stray d does nothing (the first one lights the word
+    // up). The background asks fxtwitter's API for the media's links (X plays
+    // videos from stream pieces, so the page has no file to save) and hands
+    // them to Chrome's downloads.
+    const MEDIA = '[data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"]';
+    function ownMedia(art: HTMLElement) {
+      for (const m of art.querySelectorAll(MEDIA)) {
+        if (m.closest('article') !== art || m.closest('[data-testid="card.wrapper"]')) continue;
+        const q = m.closest('[data-rx-quote], div[role="link"][tabindex="0"]');
+        if (q && art.contains(q) && q.querySelector('[data-testid="User-Name"]')) continue;
+        return true;
+      }
+      return false;
+    }
+    function offerDownload(art: HTMLElement) {
+      const row = art.querySelector('[role="group"] > [data-rx-right]')?.parentElement;
+      const has = art.querySelector('[data-rx-dlwrap]');
+      if (!row || !ownMedia(art)) return void has?.remove();
+      if (has?.parentElement === row && !has.nextElementSibling) return;
+      let share: Element | null = row.querySelector('button[aria-label="Share post"]');
+      if (!has && !share) return;
+      while (share && share.parentElement !== row) share = share.parentElement;
+      const wrap = has ?? (share!.cloneNode(true) as HTMLElement);
+      if (!has) {
+        for (const el of [wrap, ...wrap.querySelectorAll('*')]) for (const a of [...el.attributes]) if (a.name.startsWith('data-rx') || a.name === 'id' || a.name === 'data-testid') el.removeAttribute(a.name);
+        const b = wrap.matches('button') ? wrap : wrap.querySelector('button');
+        if (!b) return;
+        for (const a of ['aria-haspopup', 'aria-expanded', 'aria-controls']) b.removeAttribute(a);
+        b.setAttribute('aria-label', 'Download media');
+        b.setAttribute('data-rx-dl', '');
+        wrap.setAttribute('data-rx-dlwrap', '');
+      }
+      row.append(wrap);
+    }
+    const label = (b: HTMLElement, text?: string) => (text ? b.style.setProperty('--rx-label', JSON.stringify(text)) : b.style.removeProperty('--rx-label'));
+    function download(b: HTMLElement) {
+      const art = b.closest<HTMLElement>('article');
+      const id = art && postId(art);
+      if (!id || b.hasAttribute('data-rx-busy')) return;
+      b.removeAttribute('data-rx-armed');
+      b.setAttribute('data-rx-busy', '');
+      label(b, 'downloading…');
+      void browser.runtime
+        .sendMessage({ type: 'rx:download', id })
+        .then(
+          (r) => (r as { ok: boolean; error?: string } | undefined) ?? { ok: false, error: 'no answer' },
+          (e: Error) => ({ ok: false, error: e.message }),
+        )
+        .then((r) => {
+          label(b, r.ok ? 'downloaded' : r.error === 'no media' ? 'no media' : 'failed');
+          b.title = r.ok ? '' : (r.error ?? '');
+          window.setTimeout(() => {
+            b.removeAttribute('data-rx-busy');
+            label(b);
+            b.title = '';
+          }, 1600);
+        });
+    }
+    document.addEventListener(
+      'click',
+      (e) => {
+        const b = (e.target as Element).closest?.<HTMLElement>('[data-rx-dl]');
+        if (!b) return;
+        e.preventDefault();
+        e.stopPropagation();
+        download(b);
+      },
+      true,
+    );
+    {
+      const TWICE = 500;
+      let first = 0;
+      let lit: HTMLElement | null = null;
+      addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key !== 'd' || !s.enabled || !s.download || e.repeat || e.metaKey || e.ctrlKey || e.altKey || editing(e)) return;
+          const art = document.activeElement?.closest<HTMLElement>('main article') ?? document.querySelector<HTMLElement>('main article[data-rx-focal]');
+          const b = art?.querySelector<HTMLElement>('[data-rx-dl]');
+          if (!b) return;
+          const now = performance.now();
+          if (b === lit && now - first < TWICE) {
+            lit = null;
+            return download(b);
+          }
+          lit?.removeAttribute('data-rx-armed');
+          first = now;
+          lit = b;
+          b.setAttribute('data-rx-armed', '');
+          window.setTimeout(() => {
+            if (lit !== b || performance.now() - first < TWICE) return;
+            b.removeAttribute('data-rx-armed');
+            lit = null;
+          }, TWICE + 20);
+        },
+        true,
+      );
     }
 
     // The page's scroll position is read once per scroll event, in one place

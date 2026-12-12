@@ -4,7 +4,7 @@
 
 X–Minimal is a Chrome extension that restyles x.com (formerly Twitter) in place: one column, one gutter, words instead of icons, and hairlines instead of boxes.
 
-It runs only on X's own sites (x.com, pro.x.com and twitter.com), and it asks for one permission, `storage`, to remember your settings. It makes two kinds of request of its own, both to X: it fetches X's translation of a post when you press "translate", and it looks up matching people as you type in the palette (outside settings), using the same lookup X's own search box makes as you type. Dark and light work by setting X's own `night_mode` cookie in your browser. Apart from those requests to X, nothing leaves your browser. The [privacy policy](PRIVACY.md) has the details.
+It runs only on X's own sites (x.com, pro.x.com and twitter.com), and it asks for two permissions: `storage`, to remember your settings, and `downloads`, to save a post's photos and videos when you ask. It makes three kinds of request of its own. One goes to fxtwitter, the rest to X. When you press "download" on a post, it asks fxtwitter's API (api.fxtwitter.com, a third-party service) where that post's media is, sending only the post's id; the files then download from X's own media servers. The two that go to X: it fetches X's translation of a post when you press "translate", and it looks up matching people as you type in the palette (outside settings), using the same lookup X's own search box makes as you type. Dark and light work by setting X's own `night_mode` cookie in your browser. Apart from those requests, nothing leaves your browser. The [privacy policy](PRIVACY.md) has the details.
 
 Made by Cody Collier ([@codycollier](https://x.com/codycollier) on X) at [a90.com](https://a90.com). Not affiliated with X Corp.
 
@@ -21,6 +21,7 @@ Added:
 - only the selected post's video plays
 - `←` / `→` step through a post's photos and videos
 - the rail shows X's go-to keys (`g h`, `g e`, …)
+- "download" after share, or `d` twice: a post's photos and videos
 
 Changed:
 
@@ -67,6 +68,7 @@ Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and
 | `g`, then `h` `e` `n` `m` `b` `p` | Go to home, explore, notifications, chat, bookmarks or your profile (X's own keys; the rail shows each one) |
 | `j` / `k` | Next or previous post (X's own keys). The post glides to the middle of the window and the rest of the page dims. Only the selected post's video plays. All of this ends when you scroll another way, and each part can be turned off under keys in settings |
 | `←` / `→` | Step through a post's photos and videos, when there are more than fit. The strip scrolls to each one and the others dim; `←` from the first goes back to the post |
+| `d`, then `d` | Download the selected post's photos and videos. Two presses within half a second, so a stray `d` does nothing; "download" after share does it in one click |
 | `⌥⇧R` / `Alt+Shift+R`, or the toolbar icon | Turn X–Minimal on or off |
 
 ## Settings
@@ -96,6 +98,7 @@ All of these are under `settings` in the rail, or type a few letters of a settin
 | auto-translate | on · off | Presses X's own "show translation" as posts come up. The line under the post reads `translated from japanese · show original · grok`. |
 | mark standout posts | on · off | A small ✦ on posts that people are saving unusually fast, compared with what you have scrolled past. |
 | like what you save | off · on | `save` becomes `keep` and likes the post as well (undo takes back both). It's off by default because a like is public and a bookmark is private. |
+| download | on · off | "download" after share on posts with photos or videos, and `d` twice. Photos at their original size, a video as its best mp4. The links come from fxtwitter's API. |
 | link cards | card · line | Links with no picture: an outlined card, or two plain lines. |
 | boosted posts | hide · show | Posts someone paid to push into your feed: hidden, or shown with a small gray label. |
 

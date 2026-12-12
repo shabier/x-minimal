@@ -39,6 +39,16 @@ export default defineBackground(() => {
     return browser.tabs.create({ url: m.url, index: sender.tab ? sender.tab.index + 1 : undefined }).then(() => true);
   });
 
+  // "download" on a post (or d twice): its photos, videos and GIFs, as
+  // fxtwitter's API lists them, straight to Chrome's downloads. Photos come
+  // at their original size; a video as its best mp4.
+  browser.runtime.onMessage.addListener((msg: unknown, sender, respond: (r: unknown) => void) => {
+    const m = msg as { type?: string; id?: string };
+    if (m?.type !== 'rx:download' || !/^\d{2,20}$/.test(m.id ?? '') || sender.id !== browser.runtime.id) return;
+    downloadPost(m.id!).then(respond, (e: Error) => respond({ ok: false, error: e.message }));
+    return true;
+  });
+
   browser.action.onClicked.addListener(() => void toggle());
   browser.commands.onCommand.addListener((c) => {
     if (c === 'toggle') void toggle();
@@ -53,3 +63,24 @@ export default defineBackground(() => {
     await badge(sanitize(got[KEY]).enabled);
   });
 });
+
+type FxMedia = { type?: string; url?: string; formats?: { container?: string; bitrate?: number; url?: string }[] };
+function mediaUrl(m: FxMedia): string | undefined {
+  if (m.type === 'photo') return m.url;
+  if (m.type !== 'video' && m.type !== 'gif') return undefined;
+  const mp4 = (m.formats ?? []).filter((f) => f.container === 'mp4' && f.url).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0];
+  return mp4?.url ?? (m.url && /\.mp4(\?|$)/.test(m.url) ? m.url : undefined);
+}
+async function downloadPost(id: string): Promise<{ ok: boolean; n?: number; error?: string }> {
+  const r = await fetch(`https://api.fxtwitter.com/2/status/${id}`, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) return { ok: false, error: `fxtwitter: HTTP ${r.status}` };
+  const d = (await r.json()) as { status?: { author?: { screen_name?: string }; media?: { all?: FxMedia[] } } };
+  const urls = (d.status?.media?.all ?? []).map(mediaUrl).filter((u): u is string => !!u);
+  if (!urls.length) return { ok: false, error: 'no media' };
+  const who = (d.status?.author?.screen_name ?? 'x').replace(/[^\w-]/g, '') || 'x';
+  for (const [i, url] of urls.entries()) {
+    const ext = new URL(url).pathname.match(/\.(\w{2,4})$/)?.[1] ?? 'mp4';
+    await browser.downloads.download({ url, filename: `${who}-${id}${urls.length > 1 ? `-${i + 1}` : ''}.${ext}`, conflictAction: 'uniquify' });
+  }
+  return { ok: true, n: urls.length };
+}

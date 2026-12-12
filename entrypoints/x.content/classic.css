@@ -278,7 +278,8 @@ article [data-testid='caret'][aria-expanded='true'] {
 /* The icon is collapsed, not removed: X anchors its tooltips to it, and a
  * display:none anchor measures as (0,0), the top-left corner. */
 :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a)[data-testid] > div > div:first-child,
-:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[aria-label='Share post'] > div > div:first-child {
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[aria-label='Share post'] > div > div:first-child,
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[data-rx-dl] > div > div:first-child {
   width: 0 !important;
   min-width: 0 !important;
   margin: 0 !important;
@@ -294,6 +295,7 @@ article [data-testid='caret'][aria-expanded='true'] {
 :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='bookmark'] { --rx-label: 'save'; }
 :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='removeBookmark'] { --rx-label: 'saved'; }
 :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[aria-label='Share post'] { --rx-label: 'share'; }
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[data-rx-dl] { --rx-label: 'download'; }
 html[data-rx-keep] :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='bookmark'] { --rx-label: 'keep'; }
 html[data-rx-keep] :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='removeBookmark'] { --rx-label: 'kept'; }
 :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a) > div {
@@ -318,12 +320,12 @@ article:hover [role='group'] :is(button, a) > div {
  * from its box, and that made-up line set where each word sat: "share", whose
  * icon box differs, drew 1px off the other four. Kept out of the baseline,
  * the icons no longer move the words, and all five sit on the text's own line. */
-html:not(#rx) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(:is(button, a)[data-testid], button[aria-label='Share post']) > div > div:first-child {
+html:not(#rx) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(:is(button, a)[data-testid], button[aria-label='Share post'], button[data-rx-dl]) > div > div:first-child {
   align-self: flex-start;
 }
 /* …which lifted the words 7px: set back down to where they were, and the
  * row keeps the height it had, so nothing below it moves. */
-html:not(#rx) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(:is(button, a)[data-testid], button[aria-label='Share post']) > div {
+html:not(#rx) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(:is(button, a)[data-testid], button[aria-label='Share post'], button[data-rx-dl]) > div {
   padding-top: 7px !important;
   margin-bottom: -2px !important;
 }:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='unlike'] > div:first-child::before {
@@ -1279,7 +1281,8 @@ article[data-rx-focal] [role='group'] {
   margin-inline: 0 !important;
 }
 :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a)[data-testid],
-:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[aria-label='Share post'] {
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[aria-label='Share post'],
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[data-rx-dl] {
   padding-inline: 0 !important;
 }
 /* Reply button sits inside the field's outline. */
@@ -1478,6 +1481,19 @@ html:not(#rx) [role='group'] > [data-rx-tr]:hover {
 }
 html:not(#rx) [role='group'] > [data-rx-tr] + [data-rx-right] {
   margin-inline-start: 0 !important;
+}
+/* "download": the last word on the row, after share, on posts with photos or
+ * videos of their own (settings → download). A copy of X's share button, so
+ * the rules above draw it; its own word is the --rx-label beside share's.
+ * Lit while it waits for the second d. */
+html:not(#rx) [role='group'] button[data-rx-dl][data-rx-armed] > div {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [role='group'] button[data-rx-dl][data-rx-busy] {
+  cursor: default;
+}
+html:not([data-rx-download]) [role='group'] > [data-rx-dlwrap] {
+  display: none !important;
 }
 
 

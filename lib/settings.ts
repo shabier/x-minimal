@@ -42,6 +42,8 @@ export type Settings = {
   /** "keep": the save button also likes (and un-keeping removes both). Off by default:
    * a like is public and a bookmark is private, so joining them is a choice. */
   keep: boolean;
+  /** "download" after share, and d twice: a post's photos and videos, linked by fxtwitter's API. */
+  download: boolean;
   /** View counts: on the opened post's date line, or nowhere. */
   views: 'post' | 'off';
   /** A small ✦ on posts in the top ~5% of what you've scrolled past, by saves-weighted velocity. */
@@ -86,6 +88,7 @@ export const DEFAULTS: Settings = {
   home: 'for you',
   homeTabs: 'hide',
   keep: false,
+  download: true,
   views: 'post',
   signal: true,
   translate: true,

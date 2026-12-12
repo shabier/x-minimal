@@ -28,7 +28,7 @@ export default defineConfig({
     short_name: 'x–minimal',
     description: 'restyles x (twitter) as one quiet column in dark or light, with words in place of icons. it collects no data.',
     homepage_url: 'https://github.com/os6/x-minimal',
-    permissions: ['storage'],
+    permissions: ['storage', 'downloads'],
     ...(dev ? { host_permissions: [`${receiver}/*`] } : {}),
     action: { default_title: 'turn x–minimal on or off (⌥⇧r)' },
     commands: {

@@ -82,6 +82,7 @@ const TUNE: Tune[] = [
   { section: 'posts', key: 'translate', label: 'auto-translate', options: ONOFF, note: 'translates posts in other languages as they come up' },
   { section: 'posts', key: 'signal', label: 'mark standout posts', options: ONOFF, note: 'a small ✦ on posts being saved unusually fast' },
   { section: 'posts', key: 'keep', label: 'like what you save', options: ONOFF, note: 'bookmarking a post likes it too; undo takes back both' },
+  { section: 'posts', key: 'download', label: 'download', options: ONOFF, note: 'a word after share, or d twice: a post’s photos and videos, linked by fxtwitter' },
   { section: 'posts', key: 'links', label: 'link cards', options: CHOICES.links, note: 'links with no picture: an outlined card, or two plain lines' },
   { section: 'posts', key: 'boosted', label: 'boosted posts', options: CHOICES.boosted, note: 'posts someone paid to push into your feed' },
 
