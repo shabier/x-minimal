@@ -60,6 +60,8 @@ export type Settings = {
   keyDim: boolean;
   /** j and k: only the held post's video plays; the rest wait. */
   keyPause: boolean;
+  /** ← and →: step through a post's photos and videos. */
+  keyMedia: boolean;
 };
 
 export const DEFAULTS: Settings = {
@@ -93,6 +95,7 @@ export const DEFAULTS: Settings = {
   keyCenter: true,
   keyDim: true,
   keyPause: true,
+  keyMedia: true,
 };
 
 export const KEY = 'rx:settings';

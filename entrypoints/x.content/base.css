@@ -486,6 +486,18 @@ html[data-rx-keydim][data-rx-reading] main [data-testid='cellInnerDiv']:not([dat
 html:where([data-rx-keydim][data-rx-reading]) [data-rx-header] {
   opacity: 0.6;
 }
+/* A post's photos and videos, reached by ← and → or by Tab: no ring on the
+ * one you are on; the rest of the strip steps back instead. */
+html[data-rx-keydim] main article [data-testid='ScrollSnap-List'] :focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+main article [data-testid='ScrollSnap-List'] > * {
+  transition: opacity var(--rx-fast) var(--rx-ease);
+}
+html[data-rx-keydim] main article [data-testid='ScrollSnap-List']:has(:focus-visible) > :not(:focus-visible, :has(:focus-visible)) {
+  opacity: 0.6;
+}
 
 /* Press: everything you can tap dips a little. */
 :is(.x-engagement-button, [data-slot='xds-button'], [role='group'] :is(button, a)[data-testid], [data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='tweetButtonInline'], [data-testid='tweetButton']) {

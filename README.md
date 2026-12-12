@@ -46,6 +46,7 @@ Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and
 | `/` | The palette, when you aren't typing in a field |
 | `n` | Write a post (X's own key) |
 | `j` / `k` | Next or previous post (X's own keys). The post glides to the middle of the window and the rest of the page dims. Only the selected post's video plays. All of this ends when you scroll another way, and each part can be turned off under keys in settings |
+| `←` / `→` | Step through a post's photos and videos, when there are more than fit. The strip scrolls to each one and the others dim; `←` from the first goes back to the post |
 | `⌥⇧R` / `Alt+Shift+R`, or the toolbar icon | Turn X–Minimal on or off |
 
 ## Settings
@@ -114,6 +115,7 @@ All of these are under `settings` in the rail, or type a few letters of a settin
 | center the post | on · off | `j` and `k` glide the post to the middle of the window and hold it there. |
 | dim the rest | on · off | While you move by `j` and `k`, the other posts, the header and the rail dim. Off shows X's focus ring. |
 | pause videos | on · off | While you move by `j` and `k`, only the selected post's video plays. The rest wait, and a click still plays one. |
+| step through media | on · off | `←` and `→` move through a post's photos and videos. |
 
 ### Always on
 

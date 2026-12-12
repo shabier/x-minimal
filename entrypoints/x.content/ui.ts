@@ -101,6 +101,7 @@ const TUNE: Tune[] = [
   { section: 'keys', key: 'keyCenter', label: 'center the post', options: ONOFF, note: 'j and k glide the post to the middle of the window' },
   { section: 'keys', key: 'keyDim', label: 'dim the rest', options: ONOFF, note: 'while you move by j and k; off shows x’s focus ring' },
   { section: 'keys', key: 'keyPause', label: 'pause videos', options: ONOFF, note: 'only the selected post’s video plays while you move by j and k' },
+  { section: 'keys', key: 'keyMedia', label: 'step through media', options: ONOFF, note: '← and → move through a post’s photos and videos' },
 
   { section: 'general', key: 'enabled', label: 'x–minimal', options: ONOFF, note: 'off is stock x (also ⌥⇧r or the toolbar icon)' },
 ];

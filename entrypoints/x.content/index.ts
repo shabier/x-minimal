@@ -2716,6 +2716,49 @@ export default defineContentScript({
         },
         true,
       );
+
+      // ← and → step through the photos and videos of the post you are on.
+      // From three (sometimes two) X lays them out as a strip that runs past
+      // the post's edge, and the only way through by key was Tab. Each step
+      // moves focus to the next one, as Tab does, so ↵ opens it, and scrolls
+      // the strip to where X's own arrows would. ← from the first goes back
+      // to the post.
+      addEventListener(
+        'keydown',
+        (e) => {
+          if (!s.enabled || !s.keyMedia || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+          if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || editing(e)) return;
+          const here = document.activeElement;
+          const art = here?.closest<HTMLElement>('main article');
+          if (!here || !art) return;
+          const list =
+            here.closest<HTMLElement>('[data-testid="ScrollSnap-List"]') ??
+            [...art.querySelectorAll<HTMLElement>('[data-testid="ScrollSnap-List"]')].find((l) => l.closest('article') === art);
+          if (!list) return;
+          const items = [...list.children] as HTMLElement[];
+          const cur = items.findIndex((i) => i.contains(here));
+          const next = cur + (e.key === 'ArrowRight' ? 1 : -1);
+          if (cur < 0 && next < 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (next < 0) return void art.focus({ preventScroll: true });
+          const item = items[next];
+          if (!item) return;
+          let to = item.querySelector<HTMLElement>('a[href], button, [tabindex="0"]');
+          if (!to) {
+            to = item;
+            if (!item.hasAttribute('tabindex')) item.tabIndex = -1;
+          }
+          to.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+          // Where the strip snaps this one to its start: past the strip's own
+          // scroll padding and the item's scroll margin.
+          const pad = parseFloat(getComputedStyle(list).scrollPaddingLeft) || 0;
+          const margin = parseFloat(getComputedStyle(item).scrollMarginLeft) || 0;
+          const left = list.scrollLeft + item.getBoundingClientRect().left - list.getBoundingClientRect().left - pad - margin;
+          list.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        },
+        true,
+      );
     }
 
     // A cut post opens where you read it: tapping its text (not a link in it)
