@@ -44,8 +44,10 @@ export type Settings = {
   keep: boolean;
   /** "download" after share, and d twice: a post's photos and videos, linked by fxtwitter's API. */
   download: boolean;
-  /** View counts: on the opened post's date line, or nowhere. */
-  views: 'post' | 'off';
+  /** View counts: after the time on every post, on the opened post's date line only, or nowhere. */
+  views: 'all' | 'post' | 'off';
+  /** Engagement rate: likes, reposts, replies, quotes and saves per view, between the time and the views. */
+  engagement: boolean;
   /** A small ✦ on posts in the top ~5% of what you've scrolled past, by saves-weighted velocity. */
   signal: boolean;
   /** Click X's own "Show translation" on posts as they come up. */
@@ -67,7 +69,7 @@ export type Settings = {
 };
 
 export const DEFAULTS: Settings = {
-  v: 10,
+  v: 11,
   enabled: true,
   ground: 'ink',
   face: 'sans',
@@ -89,7 +91,8 @@ export const DEFAULTS: Settings = {
   homeTabs: 'hide',
   keep: false,
   download: true,
-  views: 'post',
+  views: 'all',
+  engagement: true,
   signal: true,
   translate: true,
   asideGrok: true,
@@ -136,6 +139,8 @@ export function sanitize(raw: unknown): Settings {
   if (!['color', 'mono', 'off'].includes(s.avatars)) s.avatars = 'color';
   // v10: post text is 14px by default (was 15).
   if (stored && s.v < 10 && s.readSize === '15') s.readSize = '14';
+  // v11: view counts on every post, after the time (they were on the opened post only).
+  if (stored && s.v < 11 && s.views === 'post') s.views = 'all';
   // Every choice is one the palette offers, whatever the source: a copy of the settings also lives in x.com's own
   // page storage (for the first frame), where any script on the page could write.
   for (const [k, list] of Object.entries(CHOICES) as [keyof typeof CHOICES, readonly string[]][]) {
@@ -143,7 +148,7 @@ export function sanitize(raw: unknown): Settings {
   }
   // v10: the serif reading face is gone (sans · mono · x).
   if (!['sans', 'mono', 'x'].includes(s.face)) s.face = 'sans';
-  s.v = 10;
+  s.v = 11;
   return s;
 }
 
@@ -155,7 +160,7 @@ export const CHOICES = {
   counts: ['off', 'hover', 'on'],
   avatars: ['color', 'mono', 'off'],
   banner: ['full', 'slim', 'off'],
-  views: ['post', 'off'],
+  views: ['all', 'post', 'off'],
   home: ['for you', 'following', 'free'],
   homeTabs: ['show', 'hide'],
   density: ['airy', 'compact'],

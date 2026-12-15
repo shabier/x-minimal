@@ -22,6 +22,8 @@ Added:
 - `←` / `→` step through a post's photos and videos
 - the rail shows X's go-to keys (`g h`, `g e`, …)
 - "download" after share, or `d` twice: a post's photos and videos
+- view counts after the time on every post, with the engagement rate before them: `@handle · 6h · 0.66% · 648.8k`
+- save counts after "save", like the like count: `save 1.8k`
 
 Changed:
 
@@ -90,8 +92,9 @@ All of these are under `settings` in the rail, or type a few letters of a settin
 
 | Setting | Options | What it does |
 |---|---|---|
-| counts in the feed | always · on hover · off | Reply, repost and like numbers under posts. An opened post always shows them. |
-| view counts | opened post · off | On an opened post's date line, or nowhere. |
+| counts in the feed | always · on hover · off | Reply, repost, like and save numbers under posts. An opened post always shows them. |
+| view counts | every post · opened post · off | After the time on every post (`@handle · 6h · 648.8k`, the exact number on hover), on an opened post's date line only, or nowhere. |
+| engagement rate | on · off | Likes, reposts, replies, quotes and saves per view, between the time and the views (`0.66%`). Posts under 1,000 views show none: there one like moves it a tenth of a point or more. |
 | avatars | color · gray · off | Faces beside posts: in color, gray until you point at them, or none. |
 | verified badges | plain · blue · hide | The check beside names in the text color, in X's blue, or hidden. Gold and gray checks keep their color. |
 | grok button | show · hide | On each post and at the end of a translation line. |

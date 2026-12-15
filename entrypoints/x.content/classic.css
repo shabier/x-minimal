@@ -1444,6 +1444,60 @@ article [data-testid='User-Name'] [data-rx-time] {
   align-items: baseline !important;
 }
 
+/* "@handle · 6h · 0.66% · 648.8k": engagement rate and views after the time
+ * (settings → engagement rate, view counts), in the time's type. Each dot is a
+ * copy of X's own. */
+article [data-testid='User-Name'] [data-rx-vw],
+article [data-testid='User-Name'] [data-rx-vw] > div {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  white-space: nowrap;
+}
+article [data-testid='User-Name'] [data-rx-vw] {
+  font-family: var(--rx-sys);
+  font-size: var(--rx-meta);
+  color: var(--rx-ink-3);
+  text-transform: var(--rx-case, lowercase);
+}
+article [data-testid='User-Name'] [data-rx-vw] [data-rx-vwdot] {
+  padding-inline: 4px;
+}
+article [data-testid='User-Name'] [data-rx-vw] svg {
+  align-self: center;
+  width: 1.15em;
+  height: 0.86em;
+  margin-inline-end: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+article [data-testid='User-Name'] [data-rx-vw] svg > circle {
+  fill: currentColor;
+  stroke: none;
+}
+html:not([data-rx-feedviews]) [data-rx-vwv],
+html:not([data-rx-engage]) [data-rx-vwr],
+article[data-rx-focal] [data-rx-vw] {
+  display: none !important;
+}
+/* "save 1.8k": the save count, set like the other words' numbers, and shown
+ * when they are (settings → counts in the feed). */
+html:not(#rx) [role='group'] [data-rx-saves] {
+  padding-inline-start: 5px;
+  font-variant-numeric: tabular-nums;
+  transition: opacity var(--rx-slow) var(--rx-ease);
+}
+html[data-rx-counts='hover']:not(#rx) main article:not(:hover):not(:focus-within) [role='group'] [data-rx-saves] {
+  opacity: 0;
+}
+html[data-rx-counts='off'] [data-rx-saves],
+article[data-rx-focal] [data-rx-saves] {
+  display: none !important;
+}
+
 /* Home has no page header (its tabs are hidden), so the first post sat on the
  * browser's edge. The same room the 53px header gives every other page. */
 html[data-rx-route='home'][data-rx-hometabs='hide'] [data-testid='primaryColumn'] {

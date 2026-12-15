@@ -255,6 +255,8 @@ export default defineContentScript({
       toggleAttr('data-rx-keep', s.keep);
       toggleAttr('data-rx-keydim', s.keyDim);
       toggleAttr('data-rx-download', s.download);
+      toggleAttr('data-rx-feedviews', s.views === 'all');
+      toggleAttr('data-rx-engage', s.engagement);
       ui?.reading(s.keyDim && html.hasAttribute('data-rx-reading'));
       toggleAttr('data-rx-holdvideo', s.keyPause && html.hasAttribute('data-rx-reading'));
       html.dataset.rxCounts = s.counts;
@@ -1045,7 +1047,7 @@ export default defineContentScript({
         art.dataset.rxPid = pid;
         for (const a of ['data-rx-op', 'data-rx-pinned', 'data-rx-focal', 'data-rx-meta-done', 'data-rx-translated', 'data-rx-hastr']) art.removeAttribute(a);
         art.closest('[data-rx-focalcell]')?.removeAttribute('data-rx-focalcell');
-        for (const box of art.querySelectorAll('[data-rx-trbox], [data-rx-codecopy], [data-rx-dlwrap]')) box.remove();
+        for (const box of art.querySelectorAll('[data-rx-trbox], [data-rx-codecopy], [data-rx-dlwrap], [data-rx-vw], [data-rx-saves]')) box.remove();
         for (const t of art.querySelectorAll('[data-rx-coded]')) t.removeAttribute('data-rx-coded');
         for (const l of art.querySelectorAll<HTMLElement>('[data-rx-stocklist]')) {
           l.style.marginInlineStart = '';
@@ -1477,6 +1479,100 @@ export default defineContentScript({
       }
     }
 
+    // Numbers X keeps in its own data but no longer draws (views left the action
+    // row and its label; saves never had a number in the feed). The page script
+    // reads them onto the article (stamp.content.ts, rx:nums); exact numbers
+    // are the tooltips.
+    //   "@handle · 6h · 0.66% · 648.8k": engagement rate (likes, reposts,
+    //   replies, quotes and saves per view) behind a pulse, then the views
+    //   behind an eye. Numbers added here get an icon; X's own time does not.
+    //   Under 1,000 views no rate: one like moves it by a tenth of a point or
+    //   more, so it says how small a post is more than how it landed.
+    //   "save 1.8k": the save count, where "like" has its number.
+    // The opened post keeps X's own date line.
+    const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+    const pct = new Intl.NumberFormat('en', { style: 'percent', maximumSignificantDigits: 2 });
+    const SVG = 'http://www.w3.org/2000/svg';
+    function eye() {
+      const svg = document.createElementNS(SVG, 'svg');
+      svg.setAttribute('viewBox', '0 0 16 12');
+      const lid = document.createElementNS(SVG, 'path');
+      lid.setAttribute('d', 'M1.5 6S4 1.75 8 1.75 14.5 6 14.5 6 12 10.25 8 10.25 1.5 6 1.5 6Z');
+      const pupil = document.createElementNS(SVG, 'circle');
+      pupil.setAttribute('cx', '8');
+      pupil.setAttribute('cy', '6');
+      pupil.setAttribute('r', '1.75');
+      svg.append(lid, pupil);
+      return svg;
+    }
+    function pulse() {
+      const svg = document.createElementNS(SVG, 'svg');
+      svg.setAttribute('viewBox', '0 0 16 12');
+      const line = document.createElementNS(SVG, 'path');
+      line.setAttribute('d', 'M1 6.5h3.25L6 2.25l3.5 8 2-5 1 1.25H15');
+      svg.append(line);
+      return svg;
+    }
+    // One "· …" after the time, its dot a copy of X's own between handle and time.
+    function headPart(time: Element, mark: string, title: string, ...kids: (Node | string)[]) {
+      const sep = time.previousElementSibling;
+      const own = sep?.textContent?.trim() === '·';
+      const dot = own ? (sep!.cloneNode(true) as Element) : Object.assign(document.createElement('span'), { textContent: '·' });
+      for (const el of [dot, ...dot.querySelectorAll('*')]) for (const a of [...el.attributes]) if (a.name.startsWith('data-rx') || a.name === 'id') el.removeAttribute(a.name);
+      if (!own) dot.setAttribute('data-rx-vwdot', '');
+      const part = document.createElement('div');
+      part.setAttribute(mark, '');
+      part.title = title;
+      part.append(dot, ...kids);
+      return part;
+    }
+    function postNums(art: HTMLElement) {
+      art.dispatchEvent(new CustomEvent('rx:nums'));
+      const num = (a: string) => Number(art.getAttribute(a)) || 0;
+      const views = num('data-rx-vc');
+      const engaged = num('data-rx-ec');
+      const saves = num('data-rx-bc');
+      const feed = !art.hasAttribute('data-rx-focal');
+      const say = (n: number, one: string, many: string) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+
+      const time = art.querySelector('[data-testid="User-Name"] [data-rx-time]');
+      const r = views >= 1000 && engaged ? engaged / views : 0;
+      const rate = !r ? '' : r < 0.0001 ? '<0.01%' : pct.format(r);
+      const key = time && feed && views ? `${rate}|${views}` : '';
+      let box = art.querySelector<HTMLElement>('[data-rx-vw]');
+      if (!key) box?.remove();
+      else {
+        if (!box) {
+          box = document.createElement('div');
+          box.setAttribute('data-rx-vw', '');
+          box.setAttribute('aria-hidden', 'true'); // the counts are X's to announce
+        }
+        if (box.dataset.rxVwk !== key) {
+          box.replaceChildren(
+            ...(rate ? [headPart(time!, 'data-rx-vwr', `${say(engaged, 'engagement', 'engagements')} in ${say(views, 'view', 'views')}`, pulse(), rate)] : []),
+            headPart(time!, 'data-rx-vwv', say(views, 'view', 'views'), eye(), compact.format(views)),
+          );
+          box.dataset.rxVwk = key;
+        }
+        if (box.previousElementSibling !== time) time!.after(box);
+      }
+
+      const save = art.querySelector('[role="group"] :is([data-testid="bookmark"], [data-testid="removeBookmark"]) > div');
+      let n = art.querySelector<HTMLElement>('[data-rx-saves]');
+      if (!save || !feed || !saves) n?.remove();
+      else {
+        if (!n) {
+          n = document.createElement('span');
+          n.setAttribute('data-rx-saves', '');
+          n.setAttribute('aria-hidden', 'true');
+        }
+        if (n.parentElement !== save || n.nextSibling) save.append(n);
+        const text = compact.format(saves);
+        if (n.textContent !== text) n.textContent = text;
+        n.title = say(saves, 'save', 'saves');
+      }
+    }
+
     // Translation, "Replying to", "Made with AI", "Show more": the line around
     // the text becomes one mono line, its Grok mark gone. These appear
     // after a click too, so every post is looked at on every pass.
@@ -1872,7 +1968,10 @@ export default defineContentScript({
         if (!art.dataset.rxPid || art.dataset.rxTrFor === art.dataset.rxPid || !art.closest('main')) continue;
         if (offerTranslate(art)) art.dataset.rxTrFor = art.dataset.rxPid;
       }
-      for (const art of only ?? document.querySelectorAll<HTMLElement>('main article[data-rx-pid]')) if (art.closest('main')) offerDownload(art);
+      for (const art of only ?? document.querySelectorAll<HTMLElement>('main article[data-rx-pid]')) if (art.closest('main')) {
+        offerDownload(art);
+        postNums(art);
+      }
       if (route === 'home' && !document.querySelector('[data-rx-hide="composer"]')) {
         const bar = document.querySelector('[aria-label="Home timeline"] [data-testid="toolBar"]');
         let el = bar;

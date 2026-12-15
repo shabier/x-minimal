@@ -61,6 +61,41 @@ export default defineContentScript({
       },
       true,
     );
+    // A post's views, engagements and saves: X keeps them in its own data
+    // (views.count; favorite, retweet, reply, quote and bookmark counts) but no
+    // longer draws the views or the saves in the feed. Read on request; written
+    // as numbers on that one article (data-rx-vc, -ec, -bc), or taken off.
+    document.addEventListener(
+      'rx:nums',
+      (e) => {
+        try {
+          const el = e.target as Element;
+          const key = Object.keys(el).find((k) => k.startsWith('__reactFiber'));
+          let f = key ? (el as unknown as Record<string, { return?: unknown; memoizedProps?: Record<string, unknown> }>)[key] : undefined;
+          type Tweet = { views?: { count?: unknown } } & Record<string, unknown>;
+          let t: Tweet | undefined;
+          for (let i = 0; i < 45 && f && !t; i++, f = f.return as typeof f) {
+            const v = f.memoizedProps?.tweet;
+            if (v && typeof v === 'object') t = v as Tweet;
+          }
+          const count = (k: string) => (typeof t?.[k] === 'number' ? (t[k] as number) : 0);
+          const engaged = ['favorite_count', 'retweet_count', 'reply_count', 'quote_count', 'bookmark_count'].reduce((sum, k) => sum + count(k), 0);
+          const nums: [string, unknown][] = [
+            ['data-rx-vc', t?.views?.count],
+            ['data-rx-ec', t && engaged],
+            ['data-rx-bc', t?.bookmark_count],
+          ];
+          for (const [a, v] of nums) {
+            const n = String(v ?? '');
+            if (!/^\d{1,15}$/.test(n)) el.removeAttribute(a);
+            else if (el.getAttribute(a) !== n) set.call(el, a, n);
+          }
+        } catch {
+          /* never in X's way */
+        }
+      },
+      true,
+    );
     // While you move by j and k ("pause videos" in settings), the content script
     // puts data-rx-holdvideo on <html>, and X's own play() on a video in the
     // feed is refused the way the browser refuses autoplay, unless the video
